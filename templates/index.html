@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BrineAjay · Video Downloader</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme"><span class="toggle-icon">🌙</span></button>
+
+  <div class="container">
+
+    <header>
+      <div class="logo">BrineAjay</div>
+      <p>Download videos from any platform in any quality</p>
+      <div class="header-accent"></div>
+    </header>
+
+    <!-- Steps -->
+    <div class="steps-bar" id="stepsBar">
+      <div class="step-dot active" data-step="1">
+        <div class="step-circle">1</div>
+        <span class="step-label-text">Platform</span>
+      </div>
+      <div class="step-connector" data-between="1-2"></div>
+      <div class="step-dot" data-step="2">
+        <div class="step-circle">2</div>
+        <span class="step-label-text">URL</span>
+      </div>
+      <div class="step-connector" data-between="2-3"></div>
+      <div class="step-dot" data-step="3">
+        <div class="step-circle">3</div>
+        <span class="step-label-text">Download</span>
+      </div>
+    </div>
+
+    <!-- Step 1 -->
+    <div id="section1" class="section active">
+      <div class="section-title">
+        <h2>Choose a platform</h2>
+        <p>Select where your video is from</p>
+      </div>
+      <div class="platforms">
+        <div class="platform-card" data-platform="youtube" data-url-prefix="https://www.youtube.com/watch?v=">
+          <div class="platform-icon"><img src="{{ url_for('static', filename='icons/youtube.png') }}" alt="YouTube"></div>
+          <span class="platform-name">YouTube</span>
+        </div>
+        <div class="platform-card" data-platform="tiktok" data-url-prefix="https://www.tiktok.com/@">
+          <div class="platform-icon"><img src="{{ url_for('static', filename='icons/tiktok.png') }}" alt="TikTok"></div>
+          <span class="platform-name">TikTok</span>
+        </div>
+        <div class="platform-card" data-platform="facebook" data-url-prefix="https://www.facebook.com/watch?v=">
+          <div class="platform-icon"><img src="{{ url_for('static', filename='icons/facebook.png') }}" alt="Facebook"></div>
+          <span class="platform-name">Facebook</span>
+        </div>
+        <div class="platform-card" data-platform="instagram" data-url-prefix="https://www.instagram.com/p/">
+          <div class="platform-icon"><img src="{{ url_for('static', filename='icons/instagram.png') }}" alt="Instagram"></div>
+          <span class="platform-name">Instagram</span>
+        </div>
+        <div class="platform-card" data-platform="twitter" data-url-prefix="https://x.com/">
+          <div class="platform-icon"><img src="{{ url_for('static', filename='icons/twitter.png') }}" alt="Twitter"></div>
+          <span class="platform-name">Twitter / X</span>
+        </div>
+        <div class="platform-card" data-platform="reddit" data-url-prefix="https://www.reddit.com/r/">
+          <div class="platform-icon"><img src="{{ url_for('static', filename='icons/reddit.png') }}" alt="Reddit"></div>
+          <span class="platform-name">Reddit</span>
+        </div>
+        <div class="platform-card" data-platform="vimeo" data-url-prefix="https://vimeo.com/">
+          <div class="platform-icon"><span class="icon-fallback">V</span></div>
+          <span class="platform-name">Vimeo</span>
+        </div>
+        <div class="platform-card" data-platform="dailymotion" data-url-prefix="https://www.dailymotion.com/video/">
+          <div class="platform-icon"><img src="{{ url_for('static', filename='icons/dailymotion.png') }}" alt="Dailymotion"></div>
+          <span class="platform-name">Dailymotion</span>
+        </div>
+        <div class="platform-card" data-platform="other" data-url-prefix="">
+          <div class="platform-icon"><span class="icon-fallback">+</span></div>
+          <span class="platform-name">Other</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div id="section2" class="section">
+      <div class="section-title">
+        <h2>Paste your video link</h2>
+        <p id="step2Subtitle">Paste the URL of the video you want to download</p>
+      </div>
+      <div class="search-box">
+        <input type="url" id="urlInput" placeholder="Paste video URL here…" autofocus>
+        <button id="searchBtn">Search</button>
+      </div>
+      <button class="back-link" id="backToPlatforms">← Back to platforms</button>
+    </div>
+
+    <!-- Loading -->
+    <div id="loading" class="loading hidden">
+      <div class="spinner"></div>
+      <p>Fetching video information…</p>
+    </div>
+
+    <!-- Skeleton -->
+    <div id="skeleton" class="skeleton hidden">
+      <div class="skeleton-row">
+        <div class="skeleton-thumb"></div>
+        <div class="skeleton-lines">
+          <div class="skeleton-line w-70"></div>
+          <div class="skeleton-line w-40"></div>
+          <div class="skeleton-line w-30"></div>
+        </div>
+      </div>
+      <div class="skeleton-section-title"></div>
+      <div class="skeleton-row skeleton-format">
+        <div class="skeleton-badge"></div>
+        <div class="skeleton-line w-50"></div>
+      </div>
+      <div class="skeleton-row skeleton-format">
+        <div class="skeleton-badge"></div>
+        <div class="skeleton-line w-60"></div>
+      </div>
+      <div class="skeleton-row skeleton-format">
+        <div class="skeleton-badge"></div>
+        <div class="skeleton-line w-45"></div>
+      </div>
+      <div class="skeleton-row skeleton-format">
+        <div class="skeleton-badge"></div>
+        <div class="skeleton-line w-55"></div>
+      </div>
+      <button class="skeleton-cancel" id="skeletonCancel">Cancel</button>
+    </div>
+
+    <!-- Error -->
+    <div id="error" class="error-banner hidden">
+      <span class="error-icon-sm">✕</span>
+      <span id="errorMsg"></span>
+    </div>
+
+  </div>
+
+  <!-- ═══ MODAL ═══ -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+
+      <button class="modal-close" id="modalCloseBtn">✕</button>
+
+      <!-- Formats -->
+      <div id="modalFormats">
+        <div class="modal-video">
+          <img id="modalThumbnail" src="" alt="">
+          <div class="modal-video-details">
+            <h2 id="modalTitle"></h2>
+            <div class="modal-video-meta">
+              <span id="modalSource"></span>
+              <span id="modalDuration"></span>
+            </div>
+          </div>
+        </div>
+        <h3 class="modal-section-title">Available formats</h3>
+        <div id="formatList"></div>
+        <div id="noFormats" class="modal-empty hidden">No formats available for this video</div>
+      </div>
+
+      <!-- Progress -->
+      <div id="modalProgress" class="modal-progress hidden">
+        <h3>Downloading your video</h3>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="progressBar"></div>
+        </div>
+        <div class="progress-stats">
+          <div class="progress-stat"><span class="label">Progress</span><span class="value" id="progressPercent">0%</span></div>
+          <div class="progress-stat"><span class="label">Speed</span><span class="value" id="progressSpeed">—</span></div>
+          <div class="progress-stat"><span class="label">ETA</span><span class="value" id="progressEta">—</span></div>
+          <div class="progress-stat"><span class="label">Status</span><span class="value" id="progressPhase">Starting…</span></div>
+        </div>
+        <button class="btn-cancel" id="cancelBtn">Cancel download</button>
+      </div>
+
+      <!-- Complete -->
+      <div id="modalComplete" class="modal-complete hidden">
+        <div class="result-icon success">✓</div>
+        <h3>Download complete</h3>
+        <p id="completeFilename"></p>
+        <a id="completeLink" class="download-link" href="#">Open file</a>
+        <button class="btn-close-modal" id="closeCompleteBtn">Close</button>
+      </div>
+
+      <!-- Error -->
+      <div id="modalError" class="modal-error-state hidden">
+        <div class="result-icon error">✕</div>
+        <h3>Download failed</h3>
+        <p id="errorMessage"></p>
+        <div class="modal-error-actions">
+          <button class="btn-retry" id="retryBtn">← Retry</button>
+          <button class="btn-close-modal" id="closeErrorBtn">Close</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <footer>Powered by yt-dlp</footer>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
