@@ -2,25 +2,26 @@
 DIR="$(cd "$(dirname "$0")" && pwd)"
 chmod +x "$DIR/brineajay"
 
-# Add to PATH via shell config
-SHELL_CONFIG=""
-if [ -f "$HOME/.bashrc" ]; then SHELL_CONFIG="$HOME/.bashrc"
-elif [ -f "$HOME/.zshrc" ]; then SHELL_CONFIG="$HOME/.zshrc"
-elif [ -f "$HOME/.bash_profile" ]; then SHELL_CONFIG="$HOME/.bash_profile"
-fi
-
-if [ -n "$SHELL_CONFIG" ]; then
-  if ! grep -q "brinedownloader" "$SHELL_CONFIG" 2>/dev/null; then
-    echo "export PATH=\"\$PATH:$DIR\"" >> "$SHELL_CONFIG"
-    echo "Added to PATH in $SHELL_CONFIG"
-    echo "Run: source $SHELL_CONFIG"
-  else
-    echo "Already in PATH"
-  fi
+# Symlink into a directory that's always on PATH
+if [ -d "$PREFIX/bin" ]; then
+  # Termux
+  ln -sf "$DIR/brineajay" "$PREFIX/bin/brineajay"
+  echo "[OK] Symlinked to $PREFIX/bin/brineajay"
+elif [ -d "/usr/local/bin" ]; then
+  # Linux/macOS
+  sudo ln -sf "$DIR/brineajay" /usr/local/bin/brineajay
+  echo "[OK] Symlinked to /usr/local/bin/brineajay"
 else
-  echo "Could not find shell config. Add this to your shell rc:"
-  echo "  export PATH=\"\$PATH:$DIR\""
+  # Fallback: add to PATH via shell config
+  for rc in "$HOME/.bashrc" "$HOME/.zshrc" "$HOME/.bash_profile"; do
+    if [ -f "$rc" ] && ! grep -q "brinedownloader" "$rc" 2>/dev/null; then
+      echo "export PATH=\"\$PATH:$DIR\"" >> "$rc"
+      echo "[OK] Added to PATH in $rc"
+      echo "Run: source $rc"
+      break
+    fi
+  done
 fi
 
 echo ""
-echo "Setup complete. Run 'brineajay' from anywhere."
+echo "[OK] Setup complete. Type 'brineajay' to start."
