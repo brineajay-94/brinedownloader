@@ -7,6 +7,7 @@ import uuid
 import threading
 import subprocess
 import hashlib
+import urllib.parse
 from flask import Flask, request, jsonify, render_template, send_from_directory, url_for, Response
 from flask_cors import CORS
 
@@ -368,7 +369,7 @@ def download_worker(download_id, url, format_spec):
 
                 if actual_filename:
                     d['filename'] = actual_filename
-                    d['file_url'] = f'http://localhost:5000/downloads/{actual_filename}'
+                    d['file_url'] = f'http://localhost:5000/downloads/{urllib.parse.quote(actual_filename)}'
                 else:
                     d['progress']['error'] = 'Could not locate downloaded file'
                     d['progress']['status'] = 'error'
